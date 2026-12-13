@@ -78,19 +78,6 @@ faust_fcs_write <- function(project_path,
   # experimental unit specifies the group for gating and
   # the impH column specifies from where missing annotation boundaries
   # are imputed.
-  # get vector of sample names in gs
-  # if(!is.null(gs)){
-  #  active_sample_vec <- sapply(seq_along(gs), function(i) gs[[i]]@name)# readRDS(paste0(project_path, "/faustData/metaData/analysisMap.rds"))[,"sampleName"]
-  #  sel_sample_vec <- switch(typeof(sample),
-  #                           "integer" = ,
-  #                           "double" = active_sample_vec[sample],
-  #                           "NULL" = active_sample_vec,
-  #                           "character" = active_sample_vec[vapply(active_sample_vec, function(x) x %in% sample,
-  #                                                                  logical(length(sample)))],
-  #                           stop("Incorrect specification of sample parameter."))
-  #  # get vector of sample names in gs
-  #  sample_name_vec <- active_sample_vec
-  # } else{
   active_sample_vec <- list.dirs(
     file.path(
       project_path, "faustData",
@@ -100,14 +87,19 @@ faust_fcs_write <- function(project_path,
   )
   sel_sample_vec <- switch(typeof(sample),
     "integer" = ,
-    "double" = active_sample_vec[sample],
+    "double" = {
+      if (any(!is.finite(sample)) || any(sample != floor(sample)) ||
+          any(sample < 1 | sample > length(active_sample_vec))) {
+        stop("Invalid FAUST sample index.")
+      }
+      active_sample_vec[sample]
+    },
     "NULL" = active_sample_vec,
-    "character" = active_sample_vec[vapply(
-      active_sample_vec, function(x) x %in% sample,
-      logical(length(sample))
-    )],
-    stop("Incorrect specification of sample parameter.")
-  )
+    "character" = {
+      if (!all(sample %in% active_sample_vec)) stop("Unknown FAUST sample.")
+      active_sample_vec[active_sample_vec %in% sample]
+    },
+    stop("Incorrect specification of sample parameter."))
   # get vector of sample names in GatingSet
   if (inherits(fr_source, "GatingSet")) {
     sample_name_vec <- flowWorkspace::sampleNames(fr_source)
@@ -116,6 +108,13 @@ faust_fcs_write <- function(project_path,
       list.files(fr_source_curr, pattern = "fcs$", full.names = FALSE)
     }) %>%
       unlist()
+  } else {
+    stop("Supply a GatingSet or FCS directory.")
+  }
+  if (!length(sel_sample_vec) || anyNA(sel_sample_vec) ||
+      !all(sel_sample_vec %in% sample_name_vec) ||
+      anyDuplicated(sample_name_vec[sample_name_vec %in% sel_sample_vec])) {
+    stop("Expected exactly one input per selected FAUST sample.")
   }
 
   # create directory to save to and pop list to compare to
@@ -244,33 +243,6 @@ faust_fcs_write <- function(project_path,
   # Save FAUST pops
   # =============================
 
-# sample_name_vec_edit <- function(name){
-#   # split by '_'
-#   splt <- strsplit(name, split = "_")[[1]]
-#   # take elements 2 and 4
-#   # remove A from element 2
-#   e2 <- gsub("A", "", splt[2])
-#   # remove " (control)" from element 4
-#   e4 <- strsplit(splt[4], split = " ")[[1]][1]
-#   return(paste0(e2, "_", e4))
-# }
-
-# sel_sample_vec_edit <- function(name){
-#   # split by '_'
-#   splt <- strsplit(name, split = "_")[[1]]
-#   # take elements 2 and 4
-#   e2 <- splt[2]
-#   # remove spaces from element 4, and convert to upper case
-#   e4 <- gsub(" ", "", splt[4]) |> toupper()
-#   return(paste0(e2, "_", e4))
-# }
-
-#   sample_name_vec <- sapply(sample_name_vec, FUN = sample_name_vec_edit)
-#   sel_sample_vec  <- sapply(sel_sample_vec, FUN = sel_sample_vec_edit)
-
-#   sample_name_vec[grepl("13AUG2015", sample_name_vec)]
-#   sel_sample_vec[grepl("13AUG2015", sel_sample_vec)]
-
   .faust_fcs_write(
     project_path = project_path, fr_source = fr_source,
     sample_name = sample_name_vec, # gatingset names here 
@@ -312,9 +284,7 @@ faust_fcs_write <- function(project_path,
     # get initial data
     # if(!is.null(gs)){
     if (inherits(fr_source, "GatingSet")) {
-      fr <- try(flowWorkspace::gh_pop_get_data(
-        fr_source[[which(sample_name == sample)]]
-      ))
+      fr <- flowWorkspace::gh_pop_get_data(fr_source[[match(sample, sample_name)]])
     } else if (is.character(fr_source)) {
       fr <- purrr::map(fr_source, function(fr_source_curr) {
         fr_path <- file.path(fr_source_curr, sample)
@@ -326,13 +296,6 @@ faust_fcs_write <- function(project_path,
         purrr::compact()
       fr <- fr[[1]]
     }
-
-    if (inherits(fr, "try-error")) {
-      print(sample_name)
-      print(sample)
-      stop(paste0("error in loading sample", sample))
-    }
-
 
     ex <- flowCore::exprs(fr)
 
@@ -473,21 +436,6 @@ faust_fcs_write <- function(project_path,
 .is_faust_ann_a_match_for_marker <- function(faust_ann,
                                              marker,
                                              level) {
-  k <- 1
-  while (faust_ann[[1]][k] == "0_0_0_0_0") {
-    if (k >= nrow(faust_ann)) {
-      return(rep(FALSE, nrow(faust_ann)))
-    }
-    k <- k + 1
-  }
-  typical_cluster_annotation <- faust_ann[[1]][k]
-  faust_ann_level_loc_start <- stringr::str_locate(
-    typical_cluster_annotation, marker
-  )[, "end"][[1]] + 2
-  faust_ann_level <- stringr::str_sub(
-    faust_ann[[1]],
-    faust_ann_level_loc_start,
-    faust_ann_level_loc_start + nchar(level) - 1
-  )
-  level == faust_ann_level
+  grepl(paste0("~", marker, "~", level, "~"),
+        paste0("~", faust_ann[[1]], "~"), fixed = TRUE)
 }

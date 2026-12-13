@@ -19,15 +19,3 @@ faust_marker_get_usage <- function(project_path) {
 
   stats::setNames(as.numeric(matches[, 3]), matches[, 2])
 }
-
-faust_count_get <- function(project_path, exhaustive = FALSE) {
-  path_mat <- file.path(
-    project_path,
-    switch(as.character(exhaustive),
-      "TRUE" = "exhaustiveFaustCountMatrix.rds",
-      "FALSE" = "faustCountMatrix.rds",
-      stop("exhaustive argument must be TRUE or FALSE")
-    )
-  )
-  readRDS(path_mat)
-}

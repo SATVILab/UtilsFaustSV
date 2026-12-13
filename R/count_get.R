@@ -119,6 +119,8 @@ faust_count_get_pop <- function(project_path = NULL,
     }
   }
 
+  if (is.null(pop)) return(data)
+
   # get columns whose indices match the "demographic" info
   dem_col_ind_vec <- which(colnames(data) %in% dem_col)
   data_dem <- data[, dem_col_ind_vec, drop = FALSE]
@@ -127,7 +129,7 @@ faust_count_get_pop <- function(project_path = NULL,
   # it individually
   if (is.character(pop)) {
     pop_col_ind_vec <- .get_pop_match_ind(data = data, pop = pop)
-    pop_col_name_vec <- colnames(data[, pop_col_ind_vec])
+    pop_col_name_vec <- colnames(data)[pop_col_ind_vec]
     # for each column identified, remove each annotation specifying
     # the main subset of which it's a part
     if(simplify_names){
@@ -180,8 +182,7 @@ faust_count_get_pop <- function(project_path = NULL,
 #' @export
 faust_count_get <- function(project_path, exhaustive = FALSE) {
   path_mat <- file.path(
-    project_path,
-    "faustData",
+    if (dir.exists(file.path(project_path, "faustData"))) file.path(project_path, "faustData") else project_path,
     switch(as.character(exhaustive),
       "TRUE" = "exhaustiveFaustCountMatrix.rds",
       "FALSE" = "faustCountMatrix.rds",
