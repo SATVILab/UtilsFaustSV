@@ -35,12 +35,20 @@
       <small class="dont-index">Source: <a href="https://github.com/SATVILab/UtilsFaustSV/blob/main/AGENTS.md" class="external-link"><code>AGENTS.md</code></a></small>
     </div>
 
+
 <div class="section level2">
 <h2 id="coding-and-review">Coding and review<a class="anchor" aria-label="anchor" href="#coding-and-review"></a></h2>
 <p>For coding and code review, read <code>.agents/skills/ponytail/SKILL.md</code> and use full mode by default. Use ultra only when explicitly requested. Repository-specific requirements for correctness, reproducibility, security and validation take precedence.</p>
 </div>
+<div class="section level2">
+<h2 id="engineering-principles">Engineering principles<a class="anchor" aria-label="anchor" href="#engineering-principles"></a></h2>
+<p>Optimise for operational simplicity, reliability, reproducibility and recoverability. Assume capable coding agents will maintain the implementation. Additional implementation complexity is acceptable when it demonstrably improves these properties or reduces human intervention. Prefer the simplest design that achieves those outcomes. Avoid unnecessary coupling, dependencies and failure modes. Preserve deliberate safeguards unless they are redundant, obsolete or better addressed by a simpler design.</p>
+<p>Keep scientific assumptions, statistical methods, data transformations and analytical decisions transparent, independently testable and understandable to human researchers.</p>
+</div>
 
-  </main></div>
+
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
