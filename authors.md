@@ -2,7 +2,8 @@
 
 ## Authors
 
-- **Miguel Rodo**. Maintainer.
+- **Miguel J. Rodo**. Author, maintainer.
+  [](https://orcid.org/0000-0002-2036-4878)
 
 ## Citation
 
@@ -15,7 +16,7 @@ FAUST output*. R package version 1.2.2,
 
     @Manual{,
       title = {UtilsFaustSV: Additional functions to extract and plot FAUST output},
-      author = {Miguel Rodo},
+      author = {Miguel J. Rodo},
       year = {2026},
       note = {R package version 1.2.2},
       url = {https://satvilab.github.io/UtilsFaustSV/},
