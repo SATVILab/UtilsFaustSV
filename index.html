@@ -122,7 +122,7 @@
 <p>First, set the path to the FAUST project directory:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># set the FAUST project path</span></span>
-<span><span class="va">proj_path</span> <span class="op">&lt;-</span> <span class="fu">usethis</span><span class="fu">::</span><span class="fu"><a href="https://usethis.r-lib.org/reference/proj_utils.html" class="external-link">proj_path</a></span><span class="op">(</span><span class="st">"tests/testthat"</span><span class="op">)</span></span>
+<span><span class="va">proj_path</span> <span class="op">&lt;-</span> <span class="st">"tests/testthat"</span>  <span class="co"># From the repository root</span></span>
 <span><span class="co">#&gt; ✔ Setting active project to "/home/runner/work/UtilsFaustSV/UtilsFaustSV".</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="get-markers-used-by-faust">Get Markers Used by FAUST<a class="anchor" aria-label="anchor" href="#get-markers-used-by-faust"></a>
@@ -225,6 +225,12 @@
 <strong>Full FAUST annotation</strong>: e.g., <code>"CD3+CD8+CD45RA+IFNg+IL2-TNF+"</code>
 </li>
 </ul>
+</div>
+<div class="section level2">
+<h2 id="development">Development<a class="anchor" aria-label="anchor" href="#development"></a>
+</h2>
+<p>Open the repository in a devcontainer using <code>ghcr.io/miguelrodo/devcontainers-main:v1.18.0</code>. Run <code>pak::local_install_deps(dependencies = NA)</code> for required packages. Install optional analysis and test dependencies separately. Use a Bioconductor release compatible with the active R version.</p>
+<p>The FCS fixtures contain 15 events per file, sampled at every 10,000th event starting at row 10,001, with the corresponding annotation rows. Tests use the bundled fixtures. Rebuilding them requires authorised source files and matching FAUST annotations.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

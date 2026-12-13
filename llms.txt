@@ -52,7 +52,7 @@ First, set the path to the FAUST project directory:
 ``` r
 
 # set the FAUST project path
-proj_path <- usethis::proj_path("tests/testthat")
+proj_path <- "tests/testthat"  # From the repository root
 #> ✔ Setting active project to "/home/runner/work/UtilsFaustSV/UtilsFaustSV".
 ```
 
@@ -156,6 +156,19 @@ Populations can be specified in several ways:
 - **Numeric notation**: `c("CD3" = 2, "CD4" = 2)` where `2` = positive,
   `1` = negative
 - **Full FAUST annotation**: e.g., `"CD3+CD8+CD45RA+IFNg+IL2-TNF+"`
+
+## Development
+
+Open the repository in a devcontainer using
+`ghcr.io/miguelrodo/devcontainers-main:v1.18.0`. Run
+`pak::local_install_deps(dependencies = NA)` for required packages.
+Install optional analysis and test dependencies separately. Use a
+Bioconductor release compatible with the active R version.
+
+The FCS fixtures contain 15 events per file, sampled at every 10,000th
+event starting at row 10,001, with the corresponding annotation rows.
+Tests use the bundled fixtures. Rebuilding them requires authorised
+source files and matching FAUST annotations.
 
 # Package index
 
