@@ -78,16 +78,22 @@ faust_fcs_write <- function(project_path,
   # experimental unit specifies the group for gating and
   # the impH column specifies from where missing annotation boundaries
   # are imputed.
-  # get vector of sample names in gs
-  # if(!is.null(gs)){
-  #  active_sample_vec <- sapply(seq_along(gs), function(i) gs[[i]]@name)# readRDS(paste0(project_path, "/faustData/metaData/analysisMap.rds"))[,"sampleName"]
-  #  sel_sample_vec <- switch(typeof(sample),
-  #                           "integer" = ,
-  #                           "double" = active_sample_vec[sample],
-  #                           "NULL" = active_sample_vec,
-  #                           "character" = active_sample_vec[vapply(active_sample_vec, function(x) x %in% sample,
-  #                                                                  logical(length(sample)))],
-  #                           stop("Incorrect specification of sample parameter."))
+  active_sample_vec <- list.dirs(
+    file.path(
+      project_path, "faustData",
+      "sampleData"
+    ),
+    recursive = FALSE, full.names = FALSE
+  )
+  sel_sample_vec <- switch(typeof(sample),
+    "integer" = ,
+    "double" = active_sample_vec[sample],
+    "NULL" = active_sample_vec,
+    "character" = {
+      if (!all(sample %in% active_sample_vec)) stop("Unknown FAUST sample.")
+      active_sample_vec[active_sample_vec %in% sample]
+    },
+    stop("Incorrect specification of sample parameter."))
   #  # get vector of sample names in gs
   #  sample_name_vec <- active_sample_vec
   # } else{
@@ -473,21 +479,6 @@ faust_fcs_write <- function(project_path,
 .is_faust_ann_a_match_for_marker <- function(faust_ann,
                                              marker,
                                              level) {
-  k <- 1
-  while (faust_ann[[1]][k] == "0_0_0_0_0") {
-    if (k >= nrow(faust_ann)) {
-      return(rep(FALSE, nrow(faust_ann)))
-    }
-    k <- k + 1
-  }
-  typical_cluster_annotation <- faust_ann[[1]][k]
-  faust_ann_level_loc_start <- stringr::str_locate(
-    typical_cluster_annotation, marker
-  )[, "end"][[1]] + 2
-  faust_ann_level <- stringr::str_sub(
-    faust_ann[[1]],
-    faust_ann_level_loc_start,
-    faust_ann_level_loc_start + nchar(level) - 1
-  )
-  level == faust_ann_level
+  grepl(paste0("~", marker, "~", level, "~"),
+        paste0("~", faust_ann[[1]], "~"), fixed = TRUE)
 }

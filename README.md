@@ -161,3 +161,7 @@ Populations can be specified in several ways:
 - **Numeric notation**: `c("CD3" = 2, "CD4" = 2)` where `2` = positive,
   `1` = negative
 - **Full FAUST annotation**: e.g., `"CD3+CD8+CD45RA+IFNg+IL2-TNF+"`
+
+## Development
+
+Open the repository in a devcontainer using `ghcr.io/miguelrodo/devcontainers-main:v1.18.0`. Run `pak::local_install_deps(dependencies = NA)` for required packages. Install optional analysis and test dependencies separately. Use a Bioconductor release compatible with the active R version.

@@ -15,3 +15,5 @@ unless they are redundant, obsolete or better addressed by a simpler design.
 Keep scientific assumptions, statistical methods, data transformations
 and analytical decisions transparent, independently testable and
 understandable to human researchers.
+
+Use `ponytail-audit` for repository audits, `ponytail-review` for proposed changes and `ponytail-debt` for the shortcut ledger. These read-only skills share the vendored Ponytail revision.
