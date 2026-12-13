@@ -10,3 +10,17 @@ test_that("counts accept the project root and retain a single selected column", 
   expect_identical(faust_count_get_pop(data = x), x)
   expect_true("CD4+" %in% names(faust_count_get_pop(data = x, pop = c(CD3 = "+"))))
 })
+
+test_that("named inputs are selected once and ambiguous sources fail", {
+  files <- list.files("fcsTest", pattern = "[.]fcs$")
+  expect_length(files, 2)
+  dest <- tempfile()
+  write_samples <- function(src, samples) {
+    faust_fcs_write(".", dir_save = dest, pop = c("CD8-IgD" = 2),
+                    fr_source = src, sample = samples)
+  }
+  expect_error(write_samples("fcsTest", 0), "index")
+  expect_error(write_samples(c("fcsTest", "fcsTest"), files), "exactly one")
+  write_samples("fcsTest", files)
+  expect_setequal(list.files(dest), files)
+})

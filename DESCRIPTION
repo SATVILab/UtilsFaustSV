@@ -25,9 +25,6 @@ Imports:
     tibble
 Suggests:
     testthat,
-    usethis,
-    here,
-    readr,
     knitr,
     rmarkdown
 VignetteBuilder: knitr
